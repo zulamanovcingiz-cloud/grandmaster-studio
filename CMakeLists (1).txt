@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.16)
+project(GrandmasterStudio LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+
+# Works with Qt 6 (recommended for Android & Desktop) or Qt 5
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Gui Widgets Svg Network)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui Widgets Svg Network)
+
+if(QT_VERSION_MAJOR EQUAL 6)
+    qt_add_executable(GrandmasterStudio
+        main.cpp
+    )
+else()
+    if(ANDROID)
+        add_library(GrandmasterStudio SHARED main.cpp)
+    else()
+        add_executable(GrandmasterStudio main.cpp)
+    endif()
+endif()
+
+target_link_libraries(GrandmasterStudio PRIVATE
+    Qt${QT_VERSION_MAJOR}::Core
+    Qt${QT_VERSION_MAJOR}::Gui
+    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt${QT_VERSION_MAJOR}::Svg
+    Qt${QT_VERSION_MAJOR}::Network
+)
+
+if(ANDROID)
+    # Optional: place compiled ARM64/x86_64 Stockfish binary at android/libs/<abi>/libstockfish.so
+    # and set QT_ANDROID_PACKAGE_SOURCE_DIR to bundle it inside the APK.
+    set_target_properties(GrandmasterStudio PROPERTIES
+        QT_ANDROID_MIN_SDK_VERSION 24
+        QT_ANDROID_TARGET_SDK_VERSION 34
+    )
+endif()
